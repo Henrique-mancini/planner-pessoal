@@ -1,10 +1,12 @@
 import { eq } from "drizzle-orm";
 import { Suspense, type ReactNode } from "react";
 import { PlannerShell } from "@/components/planner/planner-shell";
+import { QueryProvider } from "@/components/planner/query-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDb } from "@/db";
 import { userSettings } from "@/db/schema";
 import { requireSession } from "@/lib/session";
+import { DEFAULT_SETTINGS, type SettingsDto } from "@/lib/validators/settings";
 
 function PlannerLayoutSkeleton() {
   return (
@@ -44,20 +46,31 @@ async function AuthenticatedPlannerLayout({
   const session = await requireSession();
   const db = getDb();
 
-  const [settings] = await db
+  const [row] = await db
     .select()
     .from(userSettings)
     .where(eq(userSettings.userId, session.user.id))
     .limit(1);
 
+  const initialSettings: SettingsDto = row
+    ? {
+        plannerName: row.plannerName,
+        theme: row.theme,
+        colorMode: row.colorMode,
+        goalCategories: row.goalCategories,
+        expenseCategories: row.expenseCategories,
+        monthlyBudgetCents: row.monthlyBudgetCents,
+      }
+    : {
+        ...DEFAULT_SETTINGS,
+        goalCategories: [...DEFAULT_SETTINGS.goalCategories],
+        expenseCategories: [...DEFAULT_SETTINGS.expenseCategories],
+      };
+
   return (
-    <PlannerShell
-      initialPlannerName={settings?.plannerName ?? "Meu planner"}
-      initialTheme={settings?.theme ?? "rose"}
-      initialColorMode={settings?.colorMode ?? "system"}
-    >
-      {children}
-    </PlannerShell>
+    <QueryProvider>
+      <PlannerShell initialSettings={initialSettings}>{children}</PlannerShell>
+    </QueryProvider>
   );
 }
 
