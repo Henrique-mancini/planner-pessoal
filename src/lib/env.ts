@@ -1,4 +1,6 @@
-function readRequiredEnv(name: "DATABASE_URL" | "DIRECT_URL"): string {
+type RequiredEnvKey = "DATABASE_URL" | "DIRECT_URL" | "BETTER_AUTH_SECRET";
+
+function readRequiredEnv(name: RequiredEnvKey): string {
   const value = process.env[name]?.trim();
 
   if (!value) {
@@ -17,4 +19,26 @@ export function getDatabaseUrl(): string {
 
 export function getDirectDatabaseUrl(): string {
   return process.env.DIRECT_URL?.trim() || readRequiredEnv("DATABASE_URL");
+}
+
+export function getAuthSecret(): string {
+  return readRequiredEnv("BETTER_AUTH_SECRET");
+}
+
+export function getAuthBaseUrl(): string {
+  const explicit = process.env.BETTER_AUTH_URL?.trim();
+  if (explicit) return explicit;
+
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) return `https://${vercelUrl}`;
+
+  return "http://localhost:3000";
+}
+
+export function getEmailConfig(): { apiKey: string | null; from: string } {
+  return {
+    apiKey: process.env.RESEND_API_KEY?.trim() || null,
+    from:
+      process.env.EMAIL_FROM?.trim() || "Meu planner <onboarding@resend.dev>",
+  };
 }
