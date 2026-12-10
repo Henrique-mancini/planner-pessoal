@@ -4,10 +4,15 @@ import { nextCookies } from "better-auth/next-js";
 import { getDb } from "@/db";
 import * as schema from "@/db/schema";
 import { sendPasswordResetEmail } from "@/lib/email";
-import { getAuthBaseUrl, getAuthSecret } from "@/lib/env";
+import {
+  getAuthBaseUrl,
+  getAuthSecret,
+  getGoogleOAuthConfig,
+} from "@/lib/env";
 
 function createAuth() {
   const db = getDb();
+  const googleOAuth = getGoogleOAuthConfig();
 
   return betterAuth({
     appName: "Meu planner",
@@ -34,6 +39,16 @@ function createAuth() {
         });
       },
     },
+    ...(googleOAuth
+      ? {
+          socialProviders: {
+            google: {
+              clientId: googleOAuth.clientId,
+              clientSecret: googleOAuth.clientSecret,
+            },
+          },
+        }
+      : {}),
     databaseHooks: {
       user: {
         create: {

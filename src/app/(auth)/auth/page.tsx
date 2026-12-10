@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthForm } from "@/components/planner/auth-form";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isGoogleAuthEnabled } from "@/lib/env";
 import { getServerSession } from "@/lib/session";
 import { sanitizeRedirectPath } from "@/lib/validators/auth";
 
@@ -27,7 +28,12 @@ async function AuthPageContent({
     redirect(nextPath);
   }
 
-  return <AuthForm nextPath={nextPath} />;
+  return (
+    <AuthForm
+      nextPath={nextPath}
+      googleAuthEnabled={isGoogleAuthEnabled()}
+    />
+  );
 }
 
 export default function AuthPage({

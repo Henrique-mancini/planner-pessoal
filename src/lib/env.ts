@@ -42,3 +42,21 @@ export function getEmailConfig(): { apiKey: string | null; from: string } {
       process.env.EMAIL_FROM?.trim() || "Meu planner <onboarding@resend.dev>",
   };
 }
+
+export function getGoogleOAuthConfig(): {
+  clientId: string;
+  clientSecret: string;
+} | null {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+
+  if (!clientId || !clientSecret) {
+    return null;
+  }
+
+  return { clientId, clientSecret };
+}
+
+export function isGoogleAuthEnabled(): boolean {
+  return getGoogleOAuthConfig() !== null;
+}
