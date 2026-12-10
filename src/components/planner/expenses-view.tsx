@@ -495,7 +495,22 @@ export function ExpensesView() {
 
         <div className="space-y-6">
           <Panel className="space-y-3">
-            <h2 className="text-2xl italic">Orçamento</h2>
+            <div className="flex items-baseline justify-between gap-2">
+              <div>
+                <h2 className="text-2xl italic">Teto de gastos</h2>
+                <p className="text-xs text-muted-foreground">
+                  Limite mensal fixo (não muda com novas entradas)
+                </p>
+              </div>
+              {budgetCents !== null && budgetCents > 0 ? (
+                <Link
+                  href="/ajustes"
+                  className="shrink-0 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  Alterar
+                </Link>
+              ) : null}
+            </div>
 
             {budgetCents !== null && budgetCents > 0 ? (
               <>
